@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TT Match">
+<title>TT Match</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ============================== HOME -->
+<section class="screen" id="home">
+  <header class="top"><h1>TT Match</h1><button class="link" id="go-help">How to use</button></header>
+  <div class="pad">
+    <button class="big primary" id="go-new">New match (camera)</button>
+    <button class="big" id="go-practice">Practice with a recorded video</button>
+    <h3>Matches on this phone</h3>
+    <ul class="list" id="matches"></ul>
+    <p class="small" id="storage"></p>
+  </div>
+</section>
+
+<!-- ============================== SET-UP -->
+<section class="screen" id="setup">
+  <header class="top"><button class="link go-home">&#8249; Back</button><h1 id="setup-title">New match</h1><span></span></header>
+  <div class="pad form">
+    <label>Player 1 <span class="chip blue">blue</span><input id="p1" autocomplete="off" placeholder="First and last name"></label>
+    <label>Player 2 <span class="chip red">red</span><input id="p2" autocomplete="off" placeholder="First and last name"></label>
+    <label>Match<select id="bestof"><option value="3">Best of 3</option><option value="5">Best of 5</option><option value="7">Best of 7</option></select></label>
+    <fieldset><legend>Who serves first? (won the toss)</legend>
+      <label class="radio"><input type="radio" name="serve" value="0" checked> <span class="n1">Player 1</span></label>
+      <label class="radio"><input type="radio" name="serve" value="1"> <span class="n2">Player 2</span></label>
+    </fieldset>
+    <fieldset><legend>Who is on the LEFT of the camera picture at the start?</legend>
+      <label class="radio"><input type="radio" name="left" value="0" checked> <span class="n1">Player 1</span></label>
+      <label class="radio"><input type="radio" name="left" value="1"> <span class="n2">Player 2</span></label>
+    </fieldset>
+    <label id="practice-file-row">Video file<input type="file" id="practice-file" accept="video/*"></label>
+    <label id="quality-row">Video quality<select id="quality"><option value="1080">1080p (best)</option><option value="720">720p (smaller files, cooler phone)</option></select></label>
+    <div class="two">
+      <label>Seconds before the toss<input id="padb" type="number" step="0.5" min="0" max="5" inputmode="decimal"></label>
+      <label>Seconds after the point<input id="pada" type="number" step="0.5" min="0" max="5" inputmode="decimal"></label>
+    </div>
+    <p class="small">The serve dot and the ends follow what the camera sees, so if you get the toss or the ends wrong the app puts it right after a few serves.</p>
+    <button class="big primary" id="setup-start">Start</button>
+  </div>
+</section>
+
+<!-- ============================== LIVE -->
+<section class="screen" id="live">
+  <div class="stage">
+    <video id="cam" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <canvas id="board"></canvas>
+    <div id="rec"><span></span>REC</div>
+    <div class="toolbar">
+      <button id="btn-undo" title="Take back the last point">Undo</button>
+      <button id="btn-let" title="Let: serve again">Let</button>
+      <button id="btn-report">Report</button>
+      <button id="btn-table" title="Find the table again">Table</button>
+      <button id="btn-end">End</button>
+      <button id="btn-leave">&#10005;</button>
+    </div>
+    <div class="status"><span id="status"></span> <span id="clipinfo"></span> <span id="rate"></span></div>
+    <button id="btn-start" class="start" style="display:none">Start recording</button>
+    <button class="tap left" id="tap-left" disabled></button>
+    <button class="tap right" id="tap-right" disabled></button>
+  </div>
+</section>
+
+<!-- ============================== REVIEW -->
+<section class="screen" id="review">
+  <header class="top"><button class="link" id="rv-back">&#8249; Back</button><h1 id="rv-title">Review</h1><button class="link" id="rv-playall">Play all</button></header>
+  <div class="pad">
+    <div class="chips" id="rv-chips"></div>
+    <ul class="list points" id="rv-list"></ul>
+  </div>
+</section>
+
+<!-- ============================== MATCH REPORT -->
+<section class="screen" id="report">
+  <header class="top"><button class="link go-home">&#8249; Home</button><h1 id="report-title">Report</h1><span></span></header>
+  <div class="pad">
+    <div class="row wrap">
+      <button id="rp-watch">Watch points</button>
+      <button id="rp-serves">Serve pictures</button>
+      <button id="rp-video">Make match video</button>
+      <button id="rp-savevideo">Save match video</button>
+      <button id="rp-share">Share report</button>
+      <button id="rp-delete" class="danger">Delete</button>
+    </div>
+    <pre id="report-text"></pre>
+  </div>
+</section>
+
+<!-- ============================== MATCH VIDEO -->
+<section class="screen" id="export">
+  <header class="top"><button class="link" id="ex-back">&#8249; Back</button><h1>Match video</h1><span></span></header>
+  <div class="pad">
+    <p>Making one video of every point with the scoreboard. It plays through the points once, so it takes as long as the points themselves. Keep the app open and the screen on.</p>
+    <div class="bar"><div id="ex-progress"></div></div>
+    <p id="ex-text"></p>
+    <canvas id="ex-canvas"></canvas>
+    <video id="ex-video" playsinline></video>
+    <div class="row"><button id="ex-cancel">Stop</button><button id="ex-share" class="primary" style="display:none">Save / share the video</button></div>
+  </div>
+</section>
+
+<!-- ============================== HELP -->
+<section class="screen" id="help">
+  <header class="top"><button class="link go-home">&#8249; Back</button><h1>How to use</h1><span></span></header>
+  <div class="pad help">
+    <h3>Before the match</h3>
+    <ul>
+      <li>Put the phone on a tripod, sideways (landscape), behind one end or to the side, so the <b>whole table</b> is in the picture. Keep it on a charger or power bank.</li>
+      <li>Tap <b>New match</b>, type the names, pick who serves first and who is on the left of the picture, and tap <b>Start</b>.</li>
+      <li>Keep the camera still for about 10 seconds while the app finds the table (a green outline appears). Then tap <b>Start recording</b>.</li>
+    </ul>
+    <h3>During the match</h3>
+    <ul>
+      <li>When a point ends, tap the big button on the side of the player who <b>won</b> it. The buttons follow the players when they change ends.</li>
+      <li>The app finds the rally on the video by itself and keeps one clip per point, from the server holding the ball in the palm to just after the point.</li>
+      <li><b>Undo</b> takes back the last point. <b>Let</b> notes a let (no point).</li>
+      <li>At the end of each game the game report opens: points on own serve, the other's serve, the start of the game, runs and tips for the next game. You can watch each player's points straight away.</li>
+      <li><b>Serves this game</b> (in the game report) draws all of each player's serves on top of each other on the table: solid = the server won the point, dashed = lost it, gold = won because the return was missed, gold stars = ace (bounced on both sides and never touched), skulls = serve fault. Tap a path to play that serve; <b>Change marking</b> if the camera got it wrong. With one camera about half the serves are found; the picture says how many.</li>
+      <li>Keep the app on screen: if the phone locks or you switch apps, the camera stops. Before a match set Auto-Lock (iPhone) or Screen timeout (Android) to Never / the longest, and turn on Do Not Disturb.</li>
+    </ul>
+    <h3>After the match</h3>
+    <ul>
+      <li>The match report, every point and the match video with the scoreboard are on the phone. <b>Make match video</b>, then <b>Save match video</b> to keep it in Photos/Files or send it.</li>
+      <li>Videos take space: about 4-6 GB per hour at 1080p. Delete matches you have saved elsewhere.</li>
+    </ul>
+    <h3>Practice</h3>
+    <p>Pick a match video you filmed before and tap along as it plays, just like a live match.</p>
+    <p class="small">Everything stays on this phone. Nothing is uploaded.</p>
+  </div>
+</section>
+
+<!-- ============================== overlays -->
+<div class="sheet" id="gamereport"><div class="sheet-body"><div id="gr-body"></div><button class="big primary" id="gr-close">Back to the match</button></div></div>
+<div class="sheet" id="serves"><div class="sheet-body wide">
+  <div class="sv-top"><h2 id="sv-title">Serves</h2><button class="link" id="sv-close">&#10005;</button></div>
+  <div class="chips" id="sv-games"></div>
+  <p class="sv-note" id="sv-note"></p>
+  <div id="sv-body"></div>
+  <div class="row"><button id="sv-save">Save picture</button><button class="primary" id="sv-done">Close</button></div>
+</div></div>
+<div class="sheet player" id="player">
+  <div class="pv-top"><span id="pv-title"></span><span><button id="pv-slow">Slow</button><button id="pv-replay">Replay</button><button id="pv-close">&#10005;</button></span></div>
+  <div class="pv-stage"><video id="pv" playsinline controls></video><canvas id="pv-board"></canvas></div>
+</div>
+<div class="dialog" id="dialog"><div><p id="dialog-text"></p><div class="row"><button id="dialog-no">Cancel</button><button id="dialog-yes" class="primary">Yes</button></div></div></div>
+<div id="toast"></div>
+
+<script src="js/table.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/frames.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/scoreboard.js"></script>
+<script src="js/store.js"></script>
+<script src="js/serves.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
